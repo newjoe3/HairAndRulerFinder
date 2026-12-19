@@ -37,7 +37,7 @@ uv run python -m chimeranet.train --images data/images --masks data/masks --out 
 ```
 Add `--validate` to train on `train` only, monitor `val`, and also keep the best-Jaccard checkpoint.
 
-## Predict (5-way test-time augmentation)
+## Predict
 ```bash
 uv run python -m chimeranet.predict --weights runs/effunetg4/final.h5 --input data/images \
                   --csv splits/dataset_isic1300v2_new.csv --subset test --output preds/
@@ -48,7 +48,7 @@ Outputs 8-bit probability maps (`--binary` for 0/255 masks) at the input image s
 ```bash
 uv run python -m chimeranet.evaluate --preds preds/ --gt data/masks
 ```
-Reference result for the original model on the 267 test images: Jaccard 0.658, Dice 0.780 (5x TTA).
+Reference result for the original model on the 267 test images: Jaccard 0.658, Dice 0.780.
 
 ## Further use: ISIC 2019 hair and ruler masks
 ChimeraNet was used to help create the hair and ruler-mark masks released for the ISIC 2019 dataset
