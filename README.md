@@ -35,9 +35,6 @@ Train + val together (1066 images), 448x448, batch 16, Adam 1e-4, Dice loss,
 ```bash
 uv run python -m chimeranet.train --images data/images --masks data/masks --out runs/effunetg4
 ```
-If the GPU runs out of memory (the recipe needs roughly 25-30 GB at batch size 16), first check `nvidia-smi`
-for other processes (e.g. a running Docker container) and stop them, or lower `--batch-size`
-(this changes the recipe slightly).
 Add `--validate` to train on `train` only, monitor `val`, and also keep the best-Jaccard checkpoint.
 
 ## Predict (5-way test-time augmentation)
