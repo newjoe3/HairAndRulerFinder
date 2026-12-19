@@ -1,0 +1,6 @@
+tensorflow==2.15.*     # Keras 2 (tf.keras) is required; Python 3.9-3.11
+albumentations==1.3.1  # newer 2.x renamed ShiftScaleRotate args
+opencv-python-headless
+numpy<2
+pandas
+Pillow
