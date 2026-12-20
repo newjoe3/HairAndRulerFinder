@@ -40,13 +40,30 @@ def inverse_tta5(p):
                      cv2.flip(p[4], 0)])
 
 
+def load_model(weights, size=448):
+    """Build ChimeraNet (no ImageNet download) and load trained weights from an .h5 file."""
+    model = build_model((size, size, 3), pretrained=None)
+    model.load_weights(weights)
+    return model
+
+
+def _as_pil(img):
+    if isinstance(img, (str, os.PathLike)):
+        return Image.open(img).convert('RGB')
+    if isinstance(img, np.ndarray):
+        return Image.fromarray(img.astype(np.uint8)).convert('RGB')  # RGB array (H, W, 3)
+    return img.convert('RGB')
+
+
 def predict_image(model, img, size=448, tta=5):
-    """img: PIL RGB image. Returns uint8 probability map at the original size.
+    """img: PIL image, RGB uint8 array (H, W, 3) or a file path.
+    Returns a uint8 probability map (0-255) at the original image size.
 
     Mirrors the final research script (predict_mask_with_aug_unet_seg_from_dir.py):
     PIL bilinear resize in, mean of the TTA outputs, truncate to uint8 at model
     resolution, PIL (bicubic) resize back to the original size.
     """
+    img = _as_pil(img)
     w, h = img.size
     x = np.asarray(img.resize((size, size), Image.BILINEAR))
     batch = tta5(x) if tta == 5 else x[None]
@@ -56,6 +73,12 @@ def predict_image(model, img, size=448, tta=5):
     prob = pred.mean(axis=0)
     out = Image.fromarray((prob * 255).astype(np.uint8))
     return np.asarray(out.resize((w, h)))  # PIL default resample = bicubic
+
+
+def predict_mask(model, img, threshold=0.5, size=448, tta=5):
+    """Binary mask (uint8, 1 = hair / ruler mark) at the original image size."""
+    prob = predict_image(model, img, size, tta)
+    return (prob >= threshold * 255).astype(np.uint8)
 
 
 def main():
@@ -70,8 +93,7 @@ def main():
     p.add_argument('--binary', action='store_true', help='save 0/255 binary masks')
     args = p.parse_args()
 
-    model = build_model((args.size, args.size, 3), pretrained=None)
-    model.load_weights(args.weights)
+    model = load_model(args.weights, args.size)
     os.makedirs(args.output, exist_ok=True)
 
     if args.csv:

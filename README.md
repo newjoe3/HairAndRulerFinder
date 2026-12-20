@@ -46,6 +46,17 @@ uv run python -m chimeranet.predict --weights runs/chimeranet/final.h5 --input d
 ```
 Outputs 8-bit probability maps (`--binary` for 0/255 masks) at the input image size.
 
+### Use from Python
+```python
+import chimeranet
+
+model = chimeranet.load_model("weights/chimeranet_weights.h5")
+prob = chimeranet.predict_image(model, "lesion.jpg")  # uint8 probability map (0-255), original image size
+mask = chimeranet.predict_mask(model, "lesion.jpg")   # uint8 mask, 1 = hair / ruler mark (threshold 0.5)
+```
+The image can be a file path, a PIL image or an RGB `uint8` array. `predict_mask` takes a `threshold` (default 0.5).
+Run from the repository folder (or add it to `PYTHONPATH`).
+
 ## Evaluate
 ```bash
 uv run python -m chimeranet.evaluate --preds preds/ --gt data/masks
