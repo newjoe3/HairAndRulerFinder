@@ -46,6 +46,17 @@ uv run python -m chimeranet.predict --weights runs/chimeranet/final.h5 --input d
 ```
 Outputs 8-bit probability maps (`--binary` for 0/255 masks) at the input image size.
 
+### Use from Python
+```python
+import chimeranet
+
+model = chimeranet.load_model("weights/chimeranet_weights.h5")
+prob = chimeranet.predict_image(model, "lesion.jpg")  # uint8 probability map (0-255), original image size
+mask = chimeranet.predict_mask(model, "lesion.jpg")   # uint8 mask, 1 = hair / ruler mark (threshold 0.5)
+```
+The image can be a file path, a PIL image or an RGB `uint8` array. `predict_mask` takes a `threshold` (default 0.5).
+Run from the repository folder (or add it to `PYTHONPATH`).
+
 ## Evaluate
 ```bash
 uv run python -m chimeranet.evaluate --preds preds/ --gt data/masks
@@ -60,6 +71,19 @@ for faster training). Results on the 267 held-out test images (threshold 0.5):
 |---|---|---|---|---|
 | Paper | 0.649 | 0.775 | 0.790 | 0.792 |
 | Released weights (this repository) | 0.648 | 0.774 | 0.808 | 0.770 |
+
+Effect of the threshold on the probability map (same weights and test images). 0.5 is the default; a lower
+threshold gives higher recall and lower precision, a higher threshold the opposite:
+
+| Threshold | Jaccard | Dice | Precision | Recall |
+|---|---|---|---|---|
+| 0.3 | 0.638 | 0.768 | 0.750 | 0.816 |
+| 0.4 | 0.645 | 0.773 | 0.778 | 0.796 |
+| 0.5 | 0.648 | 0.774 | 0.808 | 0.770 |
+| 0.6 | 0.646 | 0.772 | 0.833 | 0.748 |
+| 0.7 | 0.638 | 0.764 | 0.858 | 0.718 |
+
+`predict` writes the probability maps, so you can apply any threshold yourself (`--threshold` in `evaluate`).
 
 ## Further use: ISIC 2019 hair and ruler masks
 ChimeraNet was used to help create the hair and ruler-mark masks released for the ISIC 2019 dataset
