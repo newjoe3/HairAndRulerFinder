@@ -6,3 +6,6 @@ preds/
 *.h5
 data/
 .venv/
+weights/
+logs/
+output/

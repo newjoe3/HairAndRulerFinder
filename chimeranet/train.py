@@ -1,8 +1,9 @@
 """Train the hair/ruler segmentation model.
 
-Final-model recipe (default): train on train+val (1066 images), 153 epochs,
-no validation, save the last-epoch weights. 153 was the epoch picked by
-5-fold cross-validation.
+Default recipe: train on train+val (1066 images), 149 epochs, no validation, save the
+last-epoch weights. Augmentation: flips, shift +-0.15, rotation +-90 degrees, zoom +-0.15 and
+brightness x0.9-1.1. Each image is seen once per epoch (--aug-factor 1; the paper used 5 passes
+per epoch, which is slower: add --aug-factor 5).
 
     python -m chimeranet.train --images data/images --masks data/masks
 
@@ -14,10 +15,11 @@ keep the best-Jaccard checkpoint as well.
 import argparse
 import os
 import random
+import time
 
 import numpy as np
 import tensorflow as tf
-from tensorflow.keras.callbacks import CSVLogger, EarlyStopping, ModelCheckpoint
+from tensorflow.keras.callbacks import Callback, CSVLogger, EarlyStopping, ModelCheckpoint
 from tensorflow.keras.optimizers import Adam
 
 from .data import DEFAULT_SPLIT, HairSequence, read_split
@@ -25,43 +27,57 @@ from .losses import dice_loss, jacard
 from .model import build_model
 
 
+class StepLogger(Callback):
+    """Prints running loss/Jaccard and the time left in the epoch every `every` steps."""
+
+    def __init__(self, every):
+        super().__init__()
+        self.every = every
+
+    def on_epoch_begin(self, epoch, logs=None):
+        self.t0 = time.time()
+
+    def on_train_batch_end(self, batch, logs=None):
+        n = batch + 1
+        if n % self.every == 0:
+            steps = self.params['steps']
+            elapsed = time.time() - self.t0
+            eta = elapsed / n * (steps - n)
+            print(f'  step {n}/{steps}  loss {logs["loss"]:.4f}  jaccard {logs["jacard"]:.4f}  '
+                  f'{elapsed / 60:.1f} min elapsed, {eta / 60:.1f} min left in epoch', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--images', required=True, help='dir with <image_id>.jpg')
     p.add_argument('--masks', required=True, help='dir with <image_id>_hairmask.tif')
     p.add_argument('--csv', default=DEFAULT_SPLIT)
-    p.add_argument('--out', default=None, help='default: runs/effunetg4 (runs/effunetg4_paper with --paper)')
-    p.add_argument('--epochs', type=int, default=None, help='default: 153 (149 with --paper)')
+    p.add_argument('--out', default=None, help='default: runs/chimeranet')
+    p.add_argument('--epochs', type=int, default=None, help='default: 149')
     p.add_argument('--batch-size', type=int, default=16)
     p.add_argument('--lr', type=float, default=1e-4)
     p.add_argument('--size', type=int, default=448)
     p.add_argument('--seed', type=int, default=11)
     p.add_argument('--workers', type=int, default=4)
-    p.add_argument('--aug-factor', type=int, default=None,
-                   help='passes over each image per epoch, each with new random augmentation')
-    p.add_argument('--zoom', type=float, default=None, help='zoom range, e.g. 0.15 (default 0)')
-    p.add_argument('--brightness', type=float, nargs=2, metavar=('LOW', 'HIGH'), default=None,
-                   help='random brightness factor range, e.g. 0.9 1.1')
+    p.add_argument('--aug-factor', type=int, default=1,
+                   help='passes over each image per epoch, each with new random augmentation (default 1; paper: 5)')
+    p.add_argument('--zoom', type=float, default=0.15, help='zoom range (default 0.15, i.e. scale 0.85-1.15)')
+    p.add_argument('--brightness', type=float, nargs=2, metavar=('LOW', 'HIGH'), default=(0.9, 1.1),
+                   help='random brightness factor range (default 0.9 1.1; use 1 1 to switch off)')
     p.add_argument('--patience', type=int, default=30, help='early-stopping patience with --validate')
     p.add_argument('--lazy', action='store_true',
                    help='read images from disk batch by batch instead of keeping them in RAM '
                         '(switched on automatically above 5000 training images)')
-    p.add_argument('--paper', action='store_true',
-                   help='training setup described in the paper: aug-factor 5, zoom 0.15, '
-                        'brightness 0.9-1.1, 149 epochs (options you pass explicitly take precedence)')
+    p.add_argument('--log-every', type=int, default=0, metavar='STEPS',
+                   help='also print progress every STEPS training steps (default: once per epoch)')
     p.add_argument('--validate', action='store_true',
                    help="train on 'train', validate on 'val' (early stopping, see --patience)")
     args = p.parse_args()
 
-    preset = dict(aug_factor=5, zoom=0.15, brightness=(0.9, 1.1)) if args.paper \
-        else dict(aug_factor=1, zoom=0.0, brightness=None)
-    for key, value in preset.items():          # explicit command-line options win
-        if getattr(args, key) is None:
-            setattr(args, key, value)
     if args.epochs is None:
-        args.epochs = 149 if args.paper else 153
+        args.epochs = 149
     if args.out is None:
-        args.out = 'runs/effunetg4_paper' if args.paper else 'runs/effunetg4'
+        args.out = 'runs/chimeranet'
 
     random.seed(args.seed); np.random.seed(args.seed); tf.random.set_seed(args.seed)
     os.makedirs(args.out, exist_ok=True)
@@ -80,6 +96,8 @@ def main():
           f'brightness {args.brightness}, aug factor {args.aug_factor}')
 
     val_gen, callbacks = None, [CSVLogger(os.path.join(args.out, 'history.csv'))]
+    if args.log_every:
+        callbacks.append(StepLogger(args.log_every))
     if args.validate:
         val_ids = read_split(args.csv, ['val'])
         val_gen = HairSequence(val_ids, args.images, args.masks, size,
