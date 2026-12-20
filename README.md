@@ -35,6 +35,8 @@ Train + val together (1066 images), 448x448, batch 16, Adam 1e-4, Dice loss,
 ```bash
 uv run python -m chimeranet.train --images data/images --masks data/masks --out runs/effunetg4
 ```
+To train with the augmentation described in the paper (zoom, brightness, 5 augmented passes per epoch, 149 epochs),
+add `--paper`; the weights then go to `runs/effunetg4_paper/`.
 Add `--validate` to train on `train` only, monitor `val`, and also keep the best-Jaccard checkpoint.
 
 ## Predict
