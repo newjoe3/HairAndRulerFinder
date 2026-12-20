@@ -60,5 +60,28 @@ Scholars' Mine, Missouri S&T, https://doi.org/10.71674/man1-qa33. TODO: add the 
 ## Pretrained weights
 TODO: link (GitHub release / Hugging Face).
 
-## License / citation
-TODO.
+## License
+- **Code:** [MIT](LICENSE).
+- **Pretrained weights:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): free to use and share
+  with attribution for non-commercial purposes. The weights were trained on dermoscopy images that are
+  themselves released for non-commercial use.
+- The HAM10000 images are not part of this repository; see the
+  [HAM10000 dataset](https://doi.org/10.1038/sdata.2018.161) for their terms.
+
+## Citation
+If you use this code or the pretrained weights, please cite:
+
+```bibtex
+@article{lama2023chimeranet,
+  title   = {ChimeraNet: U-Net for Hair Detection in Dermoscopic Skin Lesion Images},
+  author  = {Lama, Norsang and Kasmi, Reda and Hagerty, Jason R. and Stanley, R. Joe and
+             Young, Reagan and Miinch, Jessica and Nepal, Januka and Nambisan, Anand and
+             Stoecker, William V.},
+  journal = {Journal of Digital Imaging},
+  volume  = {36},
+  pages   = {526--535},
+  year    = {2023},
+  doi     = {10.1007/s10278-022-00740-6}
+}
+```
+

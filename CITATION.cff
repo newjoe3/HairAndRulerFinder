@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code or the pretrained weights, please cite the ChimeraNet paper."
+title: "ChimeraNet: hair and ruler-mark segmentation in dermoscopy images"
+license: MIT
+repository-code: "https://github.com/newjoe3/HairAndRulerFinder"
+preferred-citation:
+  type: article
+  title: "ChimeraNet: U-Net for Hair Detection in Dermoscopic Skin Lesion Images"
+  authors:
+    - {family-names: Lama, given-names: Norsang}
+    - {family-names: Kasmi, given-names: Reda}
+    - {family-names: Hagerty, given-names: Jason R.}
+    - {family-names: Stanley, given-names: R. Joe}
+    - {family-names: Young, given-names: Reagan}
+    - {family-names: Miinch, given-names: Jessica}
+    - {family-names: Nepal, given-names: Januka}
+    - {family-names: Nambisan, given-names: Anand}
+    - {family-names: Stoecker, given-names: William V.}
+  journal: "Journal of Digital Imaging"
+  volume: 36
+  start: 526
+  end: 535
+  year: 2023
+  doi: "10.1007/s10278-022-00740-6"
