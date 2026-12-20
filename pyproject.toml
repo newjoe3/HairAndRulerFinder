@@ -1,0 +1,21 @@
+[project]
+name = "chimeranet"
+version = "0.1.0"
+description = "Hair and ruler-mark segmentation in dermoscopy images (EfficientUNet-G4)"
+readme = "README.md"
+requires-python = ">=3.9,<3.12"   # TensorFlow 2.15 supports 3.9-3.11
+dependencies = [
+    "tensorflow==2.15.*",          # Keras 2 (tf.keras) is required
+    "albumentations==1.3.1",       # 2.x renamed ShiftScaleRotate arguments
+    "opencv-python-headless",
+    "numpy<2",
+    "pandas",
+    "Pillow",
+]
+
+[project.optional-dependencies]
+# NVIDIA GPU build for Linux: bundles CUDA/cuDNN libraries (only driver needed)
+gpu = ["tensorflow[and-cuda]==2.15.*; sys_platform == 'linux'"]
+
+[tool.uv]
+package = false
